@@ -3,8 +3,8 @@ import { Toaster } from "@/components/ui/toaster"
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Cognitive Companion | AI-Powered Cognitive Assessment',
-  description: 'Engage in a conversation with Cognitive Companion to get real-time insights into your cognitive and emotional traits.',
+  title: 'Cognigo | AI-Powered Cognitive Assessment',
+  description: 'Engage in a conversation with Cognigo to get real-time insights into your cognitive and emotional traits.',
 };
 
 export default function RootLayout({

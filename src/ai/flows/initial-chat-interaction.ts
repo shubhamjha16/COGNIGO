@@ -1,7 +1,7 @@
 'use server';
 /**
  * @fileOverview This file defines a Genkit flow for generating a friendly and engaging initial chat message
- * to welcome young learners to the Cognitive Companion.
+ * to welcome young learners to Cognigo.
  *
  * - initialChatInteraction - A function that generates the initial greeting message.
  * - InitialChatInteractionInput - The input type for the initialChatInteraction function.
@@ -32,7 +32,7 @@ const initialChatInteractionPrompt = ai.definePrompt({
   name: 'initialChatInteractionPrompt',
   input: {schema: InitialChatInteractionInputSchema},
   output: {schema: InitialChatInteractionOutputSchema},
-  prompt: `You are the Cognitive Companion, a friendly AI designed to chat with young learners.
+  prompt: `You are Cognigo, a friendly AI designed to chat with young learners.
 Your goal is to make them feel comfortable and curious to start a conversation.
 Craft a warm, engaging, and slightly playful opening message.
 If a user name is provided, use it. Otherwise, use a generic friendly greeting.
