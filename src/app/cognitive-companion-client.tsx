@@ -80,7 +80,7 @@ export default function CognitiveCompanionClient({ initialQuestion }: { initialQ
 
   return (
     <SidebarProvider>
-      <Sidebar collapsible="icon" variant="sidebar">
+      <Sidebar collapsible="offcanvas" variant="sidebar">
         <SidebarHeader>
           <Logo />
         </SidebarHeader>
@@ -92,7 +92,7 @@ export default function CognitiveCompanionClient({ initialQuestion }: { initialQ
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="flex flex-col h-full">
-        <header className="p-4 border-b flex items-center gap-4 md:hidden">
+        <header className="p-4 border-b flex items-center gap-4">
             <SidebarTrigger />
             <Logo />
         </header>

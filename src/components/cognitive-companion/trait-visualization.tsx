@@ -4,18 +4,6 @@ import * as React from 'react';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip as RechartsTooltip, CartesianGrid } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-  SheetClose,
-} from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
 import { BrainCircuit, ShieldCheck, HeartHandshake, Lightbulb, Repeat, GitFork } from 'lucide-react';
 import type { CognitiveTraitAssessmentOutput } from '@/ai/flows/cognitive-trait-assessment-flow';
 
@@ -59,14 +47,6 @@ export function TraitVisualization({ assessment }: { assessment: CognitiveTraitA
       };
     });
   }, [assessment]);
-
-  const [confidenceValue, setConfidenceValue] = React.useState([assessment?.confidence.score ?? 5]);
-
-  React.useEffect(() => {
-    if (assessment?.confidence.score) {
-      setConfidenceValue([assessment.confidence.score]);
-    }
-  }, [assessment?.confidence.score]);
 
   return (
     <div className="p-2 space-y-4">
@@ -125,49 +105,6 @@ export function TraitVisualization({ assessment }: { assessment: CognitiveTraitA
           ) : (
              <p className="text-sm text-muted-foreground">Analysis will appear here as the conversation progresses.</p>
           )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">User Confidence Analysis</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground mb-4">
-            Confidence updates with personalized assistance.
-          </p>
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="outline">Adjust Confidence</Button>
-            </SheetTrigger>
-            <SheetContent>
-                <SheetHeader>
-                    <SheetTitle>Adjust Confidence</SheetTitle>
-                    <SheetDescription>
-                        Manually adjust the user's confidence score. This can be useful for personalized assistance.
-                    </SheetDescription>
-                </SheetHeader>
-                <div className="grid gap-4 py-4">
-                    <div className="space-y-2">
-                        <h4 className="font-medium leading-none">Confidence</h4>
-                        <p className="text-sm text-muted-foreground">
-                            Current score: {confidenceValue[0]}
-                        </p>
-                    </div>
-                    <Slider
-                        value={confidenceValue}
-                        onValueChange={setConfidenceValue}
-                        max={10}
-                        step={1}
-                    />
-                </div>
-                <SheetFooter>
-                    <SheetClose asChild>
-                        <Button type="button">Done</Button>
-                    </SheetClose>
-                </SheetFooter>
-            </SheetContent>
-          </Sheet>
         </CardContent>
       </Card>
 
