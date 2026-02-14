@@ -88,8 +88,7 @@ For each trait, provide a numerical score from 0 (very low) to 10 (very high) an
 Conversation History:
 {{{conversationHistory}}}
 
-Please provide your assessment in JSON format, strictly adhering to the following structure:
-{{json-schema CognitiveTraitAssessmentOutputSchema}}`,
+Please provide your assessment in JSON format.`,
 });
 
 const cognitiveTraitAssessmentFlow = ai.defineFlow(
