@@ -1,7 +1,6 @@
 'use server';
 /**
- * @fileOverview This file defines a Genkit flow for generating an adaptive question and a cognitive assessment.
- * It handles both the initial greeting and subsequent conversational turns.
+ * @fileOverview This file defines a Genkit flow for generating an adaptive question and a cognitive assessment based on a conversation history.
  *
  * - generateResponseAndAssessment - A function that generates the next question and assesses cognitive traits.
  * - GenerateResponseAndAssessmentInput - The input type for the function.
@@ -67,7 +66,6 @@ export type CognitiveTraitAssessmentOutput = z.infer<typeof CognitiveTraitAssess
 
 // Define the input schema
 const GenerateResponseAndAssessmentInputSchema = z.object({
-  userName: z.string().optional().describe('The name of the user, if provided.'),
   conversationHistory: z.array(
     z.object({
       role: z.enum(['user', 'model']),
@@ -80,7 +78,7 @@ export type GenerateResponseAndAssessmentInput = z.infer<typeof GenerateResponse
 // Define the output schema by combining assessment and the next question
 const GenerateResponseAndAssessmentOutputSchema = z.object({
   assessment: CognitiveTraitAssessmentOutputSchema.optional(),
-  nextQuestion: z.string().describe('The dynamically generated next question for the user, or the initial greeting.'),
+  nextQuestion: z.string().describe('The dynamically generated next question for the user.'),
   rationale: z.string().describe('An explanation of why this specific question was generated, based on the assessment.').optional(),
 });
 export type GenerateResponseAndAssessmentOutput = z.infer<typeof GenerateResponseAndAssessmentOutputSchema>;
@@ -97,7 +95,6 @@ const combinedPrompt = ai.definePrompt({
   output: { schema: GenerateResponseAndAssessmentOutputSchema },
   prompt: `You are Cognigo, an expert psychological assessor and an AI assistant conducting a personalized cognitive assessment through conversation with young learners.
 
-{{#if conversationHistory.length}}
 Your goal is to analyze the conversation, provide a cognitive assessment, and then generate the next adaptive question.
 
 Here is the conversation history so far:
@@ -111,13 +108,7 @@ Based on the conversation history, please perform the following two tasks:
 
 2.  **Generate Next Question**: Based on your assessment from step 1, generate the *next* adaptive question for the user. The question should be designed to further probe specific cognitive traits. Also, provide a brief rationale explaining why you chose this question.
 
-Please provide your complete response in the specified JSON format, containing both the assessment and the next question.
-{{else}}
-Your goal is to make the user feel comfortable and curious to start a conversation.
-Craft a warm, engaging, and slightly playful opening message. If a user name is provided, use it.
-The opening message should be in the 'nextQuestion' field of the JSON output. The 'assessment' and 'rationale' fields should be omitted.
-User Name: {{{userName}}}
-{{/if}}`,
+Please provide your complete response in the specified JSON format, containing both the assessment and the next question.`,
 });
 
 // Define the Genkit flow
@@ -128,6 +119,9 @@ const generateResponseAndAssessmentFlow = ai.defineFlow(
     outputSchema: GenerateResponseAndAssessmentOutputSchema,
   },
   async (input) => {
+    if (!input.conversationHistory || input.conversationHistory.length === 0) {
+        throw new Error("generateResponseAndAssessmentFlow was called with an empty conversation history. This should not happen.");
+    }
     const { output } = await combinedPrompt(input);
     if (!output) {
       throw new Error('Failed to generate response and assessment.');
