@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import type { Message } from '@/app/actions';
 import { getAiChatResponse, getAudioForText } from '@/app/actions';
-import type { CognitiveTraitAssessmentOutput } from '@/ai/flows/cognitive-trait-assessment-flow';
+import type { CognitiveTraitAssessmentOutput } from '@/ai/flows/analyze-cognitive-traits';
 import {
   SidebarProvider,
   Sidebar,

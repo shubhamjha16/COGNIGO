@@ -5,7 +5,8 @@ import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip as RechartsTo
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { BrainCircuit, ShieldCheck, HeartHandshake, Lightbulb, Repeat, GitFork } from 'lucide-react';
-import type { CognitiveTraitAssessmentOutput } from '@/ai/flows/cognitive-trait-assessment-flow';
+import type { CognitiveTraitAssessmentOutput } from '@/ai/flows/analyze-cognitive-traits';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const traitDetails = {
   confidence: {
@@ -37,6 +38,12 @@ const traitDetails = {
 type TraitKey = keyof typeof traitDetails;
 
 export function TraitVisualization({ assessment }: { assessment: CognitiveTraitAssessmentOutput | null }) {
+  const [isMounted, setIsMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   const chartData = React.useMemo(() => {
     if (!assessment) return [];
     return Object.keys(traitDetails).map((key) => {
@@ -57,22 +64,26 @@ export function TraitVisualization({ assessment }: { assessment: CognitiveTraitA
         </CardHeader>
         <CardContent>
           <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
-                <YAxis domain={[0, 10]} tickCount={6} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
-                <RechartsTooltip
-                    contentStyle={{
-                        background: 'hsl(var(--background))',
-                        borderColor: 'hsl(var(--border))',
-                        borderRadius: 'var(--radius)',
-                    }}
-                    cursor={{ fill: 'hsl(var(--secondary))' }}
-                />
-                <Bar dataKey="score" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            {isMounted ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
+                  <YAxis domain={[0, 10]} tickCount={6} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
+                  <RechartsTooltip
+                      contentStyle={{
+                          background: 'hsl(var(--background))',
+                          borderColor: 'hsl(var(--border))',
+                          borderRadius: 'var(--radius)',
+                      }}
+                      cursor={{ fill: 'hsl(var(--secondary))' }}
+                  />
+                  <Bar dataKey="score" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <Skeleton className="h-full w-full" />
+            )}
           </div>
         </CardContent>
       </Card>
@@ -82,7 +93,14 @@ export function TraitVisualization({ assessment }: { assessment: CognitiveTraitA
           <CardTitle className="text-lg">Trait Analysis</CardTitle>
         </CardHeader>
         <CardContent>
-          {assessment ? (
+          {!isMounted || !assessment ? (
+            <div className="space-y-2">
+                <p className="text-sm text-muted-foreground">Analysis will appear here as the conversation progresses.</p>
+              {Object.keys(traitDetails).map((key) => (
+                <Skeleton key={key} className="h-10 w-full" />
+              ))}
+            </div>
+          ) : (
             <Accordion type="single" collapsible className="w-full">
               {Object.keys(traitDetails).map((key) => {
                 const traitKey = key as TraitKey;
@@ -102,8 +120,6 @@ export function TraitVisualization({ assessment }: { assessment: CognitiveTraitA
                 );
               })}
             </Accordion>
-          ) : (
-             <p className="text-sm text-muted-foreground">Analysis will appear here as the conversation progresses.</p>
           )}
         </CardContent>
       </Card>

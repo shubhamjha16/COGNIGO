@@ -1,4 +1,3 @@
-import { initialChatInteraction } from '@/ai/flows/initial-chat-interaction';
 import CognitiveCompanionClient from './cognitive-companion-client';
 import type { Metadata } from 'next';
 
@@ -7,8 +6,8 @@ export const metadata: Metadata = {
   description: 'Engage in a conversation with Cognigo to get real-time insights into your cognitive and emotional traits.',
 };
 
-export default async function Home() {
-  const initialResponse = await initialChatInteraction({});
+export default function Home() {
+  const initialQuestion = "Hello! I'm Cognigo. To start our conversation, tell me about something you're curious about right now.";
 
-  return <CognitiveCompanionClient initialQuestion={initialResponse.greetingMessage} />;
+  return <CognitiveCompanionClient initialQuestion={initialQuestion} />;
 }
