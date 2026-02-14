@@ -4,7 +4,16 @@ import * as React from 'react';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip as RechartsTooltip, CartesianGrid } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { BrainCircuit, ShieldCheck, HeartHandshake, Lightbulb, Repeat, GitFork } from 'lucide-react';
@@ -127,27 +136,38 @@ export function TraitVisualization({ assessment }: { assessment: CognitiveTraitA
           <p className="text-sm text-muted-foreground mb-4">
             Confidence updates with personalized assistance.
           </p>
-          <Popover>
-            <PopoverTrigger asChild>
+          <Dialog>
+            <DialogTrigger asChild>
               <Button variant="outline">Adjust Confidence</Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-80">
-              <div className="grid gap-4">
-                <div className="space-y-2">
-                  <h4 className="font-medium leading-none">Confidence</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Current score: {confidenceValue[0]}
-                  </p>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                    <DialogTitle>Adjust Confidence</DialogTitle>
+                    <DialogDescription>
+                        Manually adjust the user's confidence score. This can be useful for personalized assistance.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                    <div className="space-y-2">
+                        <h4 className="font-medium leading-none">Confidence</h4>
+                        <p className="text-sm text-muted-foreground">
+                            Current score: {confidenceValue[0]}
+                        </p>
+                    </div>
+                    <Slider
+                        value={confidenceValue}
+                        onValueChange={setConfidenceValue}
+                        max={10}
+                        step={1}
+                    />
                 </div>
-                <Slider
-                  value={confidenceValue}
-                  onValueChange={setConfidenceValue}
-                  max={10}
-                  step={1}
-                />
-              </div>
-            </PopoverContent>
-          </Popover>
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button type="button">Done</Button>
+                    </DialogClose>
+                </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </CardContent>
       </Card>
 
