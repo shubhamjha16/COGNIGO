@@ -5,15 +5,15 @@ import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip as RechartsTo
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogClose,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  SheetClose,
+} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { BrainCircuit, ShieldCheck, HeartHandshake, Lightbulb, Repeat, GitFork } from 'lucide-react';
@@ -136,17 +136,17 @@ export function TraitVisualization({ assessment }: { assessment: CognitiveTraitA
           <p className="text-sm text-muted-foreground mb-4">
             Confidence updates with personalized assistance.
           </p>
-          <Dialog>
-            <DialogTrigger asChild>
+          <Sheet>
+            <SheetTrigger asChild>
               <Button variant="outline">Adjust Confidence</Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                    <DialogTitle>Adjust Confidence</DialogTitle>
-                    <DialogDescription>
+            </SheetTrigger>
+            <SheetContent>
+                <SheetHeader>
+                    <SheetTitle>Adjust Confidence</SheetTitle>
+                    <SheetDescription>
                         Manually adjust the user's confidence score. This can be useful for personalized assistance.
-                    </DialogDescription>
-                </DialogHeader>
+                    </SheetDescription>
+                </SheetHeader>
                 <div className="grid gap-4 py-4">
                     <div className="space-y-2">
                         <h4 className="font-medium leading-none">Confidence</h4>
@@ -161,13 +161,13 @@ export function TraitVisualization({ assessment }: { assessment: CognitiveTraitA
                         step={1}
                     />
                 </div>
-                <DialogFooter>
-                    <DialogClose asChild>
+                <SheetFooter>
+                    <SheetClose asChild>
                         <Button type="button">Done</Button>
-                    </DialogClose>
-                </DialogFooter>
-            </DialogContent>
-          </Dialog>
+                    </SheetClose>
+                </SheetFooter>
+            </SheetContent>
+          </Sheet>
         </CardContent>
       </Card>
 
