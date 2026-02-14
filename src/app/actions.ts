@@ -2,6 +2,7 @@
 
 import { adaptiveQuestionGeneration, type AdaptiveQuestionGenerationInput } from '@/ai/flows/adaptive-question-generation';
 import { cognitiveTraitAssessment, type CognitiveTraitAssessmentOutput } from '@/ai/flows/cognitive-trait-assessment-flow';
+import { textToSpeech } from '@/ai/flows/text-to-speech-flow';
 
 export interface Message {
   role: 'user' | 'model';
@@ -38,4 +39,10 @@ export async function getAiChatResponse(conversationHistory: Message[]): Promise
   const { nextQuestion } = await adaptiveQuestionGeneration(adaptiveInput);
 
   return { nextQuestion, assessment };
+}
+
+
+export async function getAudioForText(text: string): Promise<string> {
+  const result = await textToSpeech({ text });
+  return result.audioDataUri;
 }

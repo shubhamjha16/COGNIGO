@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from 'react';
-import { SendHorizontal } from 'lucide-react';
+import { Mic, SendHorizontal } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -15,6 +15,8 @@ interface ChatInterfaceProps {
   handleInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   handleSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
   isLoading: boolean;
+  isRecording: boolean;
+  onMicrophoneClick: () => void;
 }
 
 export function ChatInterface({
@@ -23,6 +25,8 @@ export function ChatInterface({
   handleInputChange,
   handleSubmit,
   isLoading,
+  isRecording,
+  onMicrophoneClick,
 }: ChatInterfaceProps) {
   const scrollAreaRef = React.useRef<HTMLDivElement>(null);
 
@@ -59,11 +63,21 @@ export function ChatInterface({
           <Input
             value={input}
             onChange={handleInputChange}
-            placeholder="Type your response..."
+            placeholder="Type your response or use the microphone..."
             disabled={isLoading}
             className="flex-1 text-base"
             autoFocus
           />
+           <Button
+            type="button"
+            variant={isRecording ? "destructive" : "ghost"}
+            size="icon"
+            onClick={onMicrophoneClick}
+            disabled={isLoading}
+          >
+            <Mic />
+            <span className="sr-only">{isRecording ? "Stop recording" : "Start recording"}</span>
+          </Button>
           <Button type="submit" disabled={isLoading || !input.trim()} size="icon">
             <SendHorizontal />
             <span className="sr-only">Send</span>
