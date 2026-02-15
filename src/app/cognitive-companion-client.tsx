@@ -144,28 +144,24 @@ export default function CognitiveCompanionClient() {
     setIsStarted(true);
     setIsLoading(true);
 
+    const initialMessage = `Hello! I'm Cognigo, your personal AI tutor. I'm ready to help you learn about "${currentTopic}". What would you like to know first?`;
+    const newModelMessage: Message = { role: 'model', content: initialMessage };
+    setMessages([newModelMessage]);
+    
+    // The initial assessment won't be available until the first user interaction.
+    setAssessment(initialAssessment);
+
     try {
-      const result = await getAiChatResponse([], currentTopic);
-      
-      if (result.assessment) {
-        setAssessment(result.assessment);
-      }
-      
-      const newModelMessage: Message = { role: 'model', content: result.nextResponse };
-      setMessages([newModelMessage]);
-
       if (isSpeakerOn) {
-        await playAudio(result.nextResponse);
+        await playAudio(initialMessage);
       }
-
     } catch (error) {
-      console.error("Error starting conversation:", error);
+      console.error("Error generating initial audio:", error);
       toast({
         variant: "destructive",
-        title: "An error occurred",
-        description: "Failed to start the lesson. Please try a different topic.",
+        title: "Audio Error",
+        description: "Failed to generate audio for the welcome message.",
       });
-      handleRestart();
     } finally {
       setIsLoading(false);
     }

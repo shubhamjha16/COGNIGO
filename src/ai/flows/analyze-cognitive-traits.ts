@@ -103,8 +103,6 @@ Here is the conversation history so far:
 {{this.role}}: {{this.content}}
 {{/each}}
 
-An empty conversation history means you should start the lesson. Introduce yourself and ask an engaging opening question to gauge the user's initial knowledge or interest in '{{topic}}'.
-
 Based on the context, please perform the following two tasks:
 
 1.  **Assess Cognitive Traits**: Analyze the user's responses to determine their traits: confidence, reasoning, emotional regulation, curiosity, consistency, and decision-making. For each trait, provide a numerical score from 0 (very low) to 10 (very high) and a brief descriptive analysis. Also, provide an overall summary of the user's psychological profile. This assessment is for your internal use to adapt your teaching and should be part of the output. If the conversation is just starting, provide a baseline assessment.
