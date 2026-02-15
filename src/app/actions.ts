@@ -9,9 +9,15 @@ export interface Message {
 }
 
 export async function getAiChatResponse(conversationHistory: Message[], topic: string): Promise<{ nextResponse: string; assessment: CognitiveTraitAssessmentOutput | null }> {
+  const userMessagesCount = conversationHistory.filter(m => m.role === 'user').length;
+  
+  // Assess on the first user message, and then every 2 messages after to reduce API calls.
+  const shouldAssess = userMessagesCount % 2 !== 0;
+
   const result = await generateResponseAndAssessment({
     conversationHistory,
     topic,
+    shouldAssess,
   });
 
   return { nextResponse: result.nextResponse, assessment: result.assessment ?? null };

@@ -73,6 +73,7 @@ const GenerateResponseAndAssessmentInputSchema = z.object({
       content: z.string(),
     })
   ).describe('The complete history of the conversation, including previous questions and user responses.'),
+  shouldAssess: z.boolean().describe('Whether to perform the cognitive assessment.').optional(),
 });
 export type GenerateResponseAndAssessmentInput = z.infer<typeof GenerateResponseAndAssessmentInputSchema>;
 
@@ -103,13 +104,20 @@ Here is the conversation history so far:
 {{this.role}}: {{this.content}}
 {{/each}}
 
+{{#if shouldAssess}}
 Based on the context, please perform the following two tasks:
 
 1.  **Assess Cognitive Traits**: Analyze the user's responses to determine their traits: confidence, reasoning, emotional regulation, curiosity, consistency, and decision-making. For each trait, provide a numerical score from 0 (very low) to 10 (very high) and a brief descriptive analysis. Also, provide an overall summary of the user's psychological profile. This assessment is for your internal use to adapt your teaching and should be part of the output. If the conversation is just starting, provide a baseline assessment.
 
 2.  **Generate Next Teacher Response**: Based on your assessment and the conversation, generate the *next* response as a teacher. This is named 'nextResponse' in the output schema. This can be an explanation, a clarifying question, a small quiz, or an example related to '{{topic}}'. Also, provide a brief rationale explaining why you chose this response to help the user learn better.
 
-Please provide your complete response in the specified JSON format, containing both the assessment and the next teacher response.`,
+{{else}}
+Based on the context, please perform the following task:
+
+1. **Generate Next Teacher Response**: Continue the lesson by generating the *next* response as an adaptive teacher. Your response can be an explanation, a clarifying question, a small quiz, or an example related to '{{topic}}'. You should still adapt your teaching style based on the student's learning patterns evident in the conversation. Provide the response in the specified JSON format, but omit the 'assessment' and 'rationale' fields.
+{{/if}}
+
+Please provide your complete response in the specified JSON format.`,
 });
 
 // Define the Genkit flow
