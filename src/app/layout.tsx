@@ -3,8 +3,8 @@ import { Toaster } from "@/components/ui/toaster"
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Cognigo | AI-Powered Cognitive Assessment',
-  description: 'Engage in a conversation with Cognigo to get real-time insights into your cognitive and emotional traits.',
+  title: 'Cognigo | Your Personal AI Tutor',
+  description: 'Start a conversation with Cognigo to learn about any topic, with an AI that adapts to your learning style.',
 };
 
 export default function RootLayout({

@@ -17,6 +17,7 @@ import { Logo } from '@/components/cognitive-companion/logo';
 import { TraitVisualization } from '@/components/cognitive-companion/trait-visualization';
 import { ChatInterface } from '@/components/cognitive-companion/chat-interface';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useToast } from "@/hooks/use-toast";
 import { Volume2, VolumeX } from 'lucide-react';
 
@@ -51,8 +52,10 @@ const initialAssessment: CognitiveTraitAssessmentOutput = {
 };
 
 
-export default function CognitiveCompanionClient({ initialQuestion }: { initialQuestion: string }) {
-  const [messages, setMessages] = useState<Message[]>([{ role: 'model', content: initialQuestion }]);
+export default function CognitiveCompanionClient() {
+  const [topic, setTopic] = useState('');
+  const [isStarted, setIsStarted] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [assessment, setAssessment] = useState<CognitiveTraitAssessmentOutput>(initialAssessment);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -100,7 +103,7 @@ export default function CognitiveCompanionClient({ initialQuestion }: { initialQ
   }, [toast]);
 
   const handleRestart = () => {
-    setMessages([{ role: 'model', content: initialQuestion }]);
+    setMessages([]);
     setAssessment(initialAssessment);
     setInput('');
     setIsLoading(false);
@@ -108,6 +111,8 @@ export default function CognitiveCompanionClient({ initialQuestion }: { initialQ
         audioPlayerRef.current.pause();
         audioPlayerRef.current.currentTime = 0;
     }
+    setTopic('');
+    setIsStarted(false);
   }
   
   const playAudio = async (text: string) => {
@@ -130,6 +135,42 @@ export default function CognitiveCompanionClient({ initialQuestion }: { initialQ
     }
   };
 
+  const handleStart = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const currentTopic = (e.currentTarget.elements.namedItem('topic') as HTMLInputElement).value;
+    if (!currentTopic.trim() || isLoading) return;
+
+    setTopic(currentTopic);
+    setIsStarted(true);
+    setIsLoading(true);
+
+    try {
+      const result = await getAiChatResponse([], currentTopic);
+      
+      if (result.assessment) {
+        setAssessment(result.assessment);
+      }
+      
+      const newModelMessage: Message = { role: 'model', content: result.nextResponse };
+      setMessages([newModelMessage]);
+
+      if (isSpeakerOn) {
+        await playAudio(result.nextResponse);
+      }
+
+    } catch (error) {
+      console.error("Error starting conversation:", error);
+      toast({
+        variant: "destructive",
+        title: "An error occurred",
+        description: "Failed to start the lesson. Please try a different topic.",
+      });
+      handleRestart();
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!input.trim() || isLoading) return;
@@ -145,17 +186,17 @@ export default function CognitiveCompanionClient({ initialQuestion }: { initialQ
     setIsLoading(true);
 
     try {
-      const result = await getAiChatResponse(newConversationHistory);
+      const result = await getAiChatResponse(newConversationHistory, topic);
       
       if (result.assessment) {
         setAssessment(result.assessment);
       }
       
-      const newModelMessage: Message = { role: 'model', content: result.nextQuestion };
+      const newModelMessage: Message = { role: 'model', content: result.nextResponse };
       setMessages(prev => [...prev, newModelMessage]);
 
       if (isSpeakerOn) {
-        await playAudio(result.nextQuestion);
+        await playAudio(result.nextResponse);
       }
 
     } catch (error) {
@@ -201,6 +242,33 @@ export default function CognitiveCompanionClient({ initialQuestion }: { initialQ
     }
   }
 
+  if (!isStarted) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full bg-background">
+        <div className="w-full max-w-md p-8 space-y-8">
+            <div className="text-center space-y-2">
+                <Logo className="justify-center" />
+                <h2 className="text-2xl font-bold tracking-tight">Your Personal AI Tutor</h2>
+                <p className="text-muted-foreground">What would you like to learn about today?</p>
+            </div>
+            <form onSubmit={handleStart} className="space-y-4">
+                <Input
+                    name="topic"
+                    placeholder="e.g., 'Quantum Physics' or 'The French Revolution'"
+                    required
+                    disabled={isLoading}
+                    className="text-base text-center h-12"
+                    autoFocus
+                />
+                <Button type="submit" className="w-full h-12 text-base" disabled={isLoading}>
+                    {isLoading ? 'Preparing your lesson...' : 'Start Learning'}
+                </Button>
+            </form>
+        </div>
+    </div>
+    )
+  }
+
   return (
     <SidebarProvider>
       <Sidebar collapsible="offcanvas" variant="sidebar">
@@ -211,13 +279,16 @@ export default function CognitiveCompanionClient({ initialQuestion }: { initialQ
           <TraitVisualization assessment={assessment} />
         </SidebarContent>
         <SidebarFooter>
-          <Button variant="ghost" onClick={handleRestart}>Restart Assessment</Button>
+          <Button variant="ghost" onClick={handleRestart}>End Lesson</Button>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="flex flex-col h-full">
         <header className="p-4 border-b flex items-center gap-4">
             <SidebarTrigger />
-            <Logo />
+            <div className="flex flex-col">
+              <span className="text-sm text-muted-foreground">TOPIC</span>
+              <h2 className="font-semibold text-lg -mt-1">{topic}</h2>
+            </div>
             <div className="flex-1" />
             <Button variant="ghost" size="icon" onClick={handleSpeakerClick}>
               {isSpeakerOn ? <Volume2 /> : <VolumeX />}

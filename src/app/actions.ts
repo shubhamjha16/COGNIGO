@@ -8,12 +8,13 @@ export interface Message {
   content: string;
 }
 
-export async function getAiChatResponse(conversationHistory: Message[]): Promise<{ nextQuestion: string; assessment: CognitiveTraitAssessmentOutput | null }> {
+export async function getAiChatResponse(conversationHistory: Message[], topic: string): Promise<{ nextResponse: string; assessment: CognitiveTraitAssessmentOutput | null }> {
   const result = await generateResponseAndAssessment({
     conversationHistory,
+    topic,
   });
 
-  return { nextQuestion: result.nextQuestion, assessment: result.assessment ?? null };
+  return { nextResponse: result.nextResponse, assessment: result.assessment ?? null };
 }
 
 

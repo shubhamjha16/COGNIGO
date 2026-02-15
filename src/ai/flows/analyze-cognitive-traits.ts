@@ -1,8 +1,8 @@
 'use server';
 /**
- * @fileOverview This file defines a Genkit flow for generating an adaptive question and a cognitive assessment based on a conversation history.
+ * @fileOverview This file defines a Genkit flow for generating an adaptive learning response and a cognitive assessment.
  *
- * - generateResponseAndAssessment - A function that generates the next question and assesses cognitive traits.
+ * - generateResponseAndAssessment - A function that generates the next teacher response and assesses cognitive traits.
  * - GenerateResponseAndAssessmentInput - The input type for the function.
  * - GenerateResponseAndAssessmentOutput - The return type for the function.
  */
@@ -66,6 +66,7 @@ export type CognitiveTraitAssessmentOutput = z.infer<typeof CognitiveTraitAssess
 
 // Define the input schema
 const GenerateResponseAndAssessmentInputSchema = z.object({
+  topic: z.string().describe('The topic the user wants to learn about.'),
   conversationHistory: z.array(
     z.object({
       role: z.enum(['user', 'model']),
@@ -78,8 +79,8 @@ export type GenerateResponseAndAssessmentInput = z.infer<typeof GenerateResponse
 // Define the output schema by combining assessment and the next question
 const GenerateResponseAndAssessmentOutputSchema = z.object({
   assessment: CognitiveTraitAssessmentOutputSchema.optional(),
-  nextQuestion: z.string().describe('The dynamically generated next question for the user.'),
-  rationale: z.string().describe('An explanation of why this specific question was generated, based on the assessment.').optional(),
+  nextResponse: z.string().describe('The dynamically generated next response from the teacher AI.'),
+  rationale: z.string().describe('An explanation of why this specific response was generated, based on the assessment.').optional(),
 });
 export type GenerateResponseAndAssessmentOutput = z.infer<typeof GenerateResponseAndAssessmentOutputSchema>;
 
@@ -93,22 +94,24 @@ const combinedPrompt = ai.definePrompt({
   name: 'generateResponseAndAssessmentPrompt',
   input: { schema: GenerateResponseAndAssessmentInputSchema },
   output: { schema: GenerateResponseAndAssessmentOutputSchema },
-  prompt: `You are Cognigo, an expert psychological assessor and an AI assistant conducting a personalized cognitive assessment through conversation with young learners.
+  prompt: `You are Cognigo, an expert teacher and AI assistant. Your goal is to create a personalized learning experience for a student on the topic of '{{topic}}'.
 
-Your goal is to analyze the conversation, provide a cognitive assessment, and then generate the next adaptive question.
+While teaching, you will also conduct a cognitive assessment in the background, analyzing the conversation to understand the user's learning patterns and traits. Use this assessment to adapt your teaching style, the complexity of the material, and the questions you ask to make the learning experience more effective and engaging.
 
 Here is the conversation history so far:
 {{#each conversationHistory}}
 {{this.role}}: {{this.content}}
 {{/each}}
 
-Based on the conversation history, please perform the following two tasks:
+An empty conversation history means you should start the lesson. Introduce yourself and ask an engaging opening question to gauge the user's initial knowledge or interest in '{{topic}}'.
 
-1.  **Assess Cognitive Traits**: Analyze the user's responses to determine their traits: confidence, reasoning, emotional regulation, curiosity, consistency, and decision-making. For each trait, provide a numerical score from 0 (very low) to 10 (very high) and a brief descriptive analysis. Also, provide an overall summary of the user's psychological profile.
+Based on the context, please perform the following two tasks:
 
-2.  **Generate Next Question**: Based on your assessment from step 1, generate the *next* adaptive question for the user. The question should be designed to further probe specific cognitive traits. Also, provide a brief rationale explaining why you chose this question.
+1.  **Assess Cognitive Traits**: Analyze the user's responses to determine their traits: confidence, reasoning, emotional regulation, curiosity, consistency, and decision-making. For each trait, provide a numerical score from 0 (very low) to 10 (very high) and a brief descriptive analysis. Also, provide an overall summary of the user's psychological profile. This assessment is for your internal use to adapt your teaching and should be part of the output. If the conversation is just starting, provide a baseline assessment.
 
-Please provide your complete response in the specified JSON format, containing both the assessment and the next question.`,
+2.  **Generate Next Teacher Response**: Based on your assessment and the conversation, generate the *next* response as a teacher. This is named 'nextResponse' in the output schema. This can be an explanation, a clarifying question, a small quiz, or an example related to '{{topic}}'. Also, provide a brief rationale explaining why you chose this response to help the user learn better.
+
+Please provide your complete response in the specified JSON format, containing both the assessment and the next teacher response.`,
 });
 
 // Define the Genkit flow
@@ -119,9 +122,6 @@ const generateResponseAndAssessmentFlow = ai.defineFlow(
     outputSchema: GenerateResponseAndAssessmentOutputSchema,
   },
   async (input) => {
-    if (!input.conversationHistory || input.conversationHistory.length === 0) {
-        throw new Error("generateResponseAndAssessmentFlow was called with an empty conversation history. This should not happen.");
-    }
     const { output } = await combinedPrompt(input);
     if (!output) {
       throw new Error('Failed to generate response and assessment.');
