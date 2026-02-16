@@ -110,8 +110,8 @@ export function EddyAnimation({ status, emotion }: EddyAnimationProps) {
             </g>
 
             {/* Head */}
-            <circle cx="100" cy="100" r="85" fill={`hsl(${bodyFillColorVar})`} />
-            <circle cx="100" cy="100" r="85" stroke="hsl(var(--border))" strokeWidth="3" fill="none" />
+            <circle cx="100" cy="100" r="75" fill={`hsl(${bodyFillColorVar})`} />
+            <circle cx="100" cy="100" r="75" stroke="hsl(var(--border))" strokeWidth="3" fill="none" />
 
             {/* Snout */}
             <g className="snout">
