@@ -18,6 +18,10 @@ const animations = `
     0%, 100% { transform: scaleY(0.2); transform-origin: center; }
     50% { transform: scaleY(1); transform-origin: center; }
   }
+  @keyframes eddy-blinking {
+    0%, 90%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+  }
   @keyframes eddy-thinking-gear {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
@@ -29,6 +33,10 @@ const animations = `
   }
   .eddy-speaking .mouth-speaking {
     animation: eddy-speaking-mouth 0.4s ease-in-out infinite;
+  }
+  .eddy-speaking .eyes-blinking {
+    transform-origin: center 85px;
+    animation: eddy-blinking 4s ease-in-out infinite;
   }
   .eddy-thinking .thinking-gear {
     transform-origin: 100px 35px;
@@ -104,7 +112,10 @@ export function EddyAnimation({ status, emotion }: EddyAnimationProps) {
             {/* Eyes */}
             <g className="eyes">
                 {/* Neutral Eyes */}
-                <g className={cn(displayEmotion !== 'neutral' && 'hidden')}>
+                <g className={cn(
+                    displayEmotion !== 'neutral' && 'hidden',
+                    status === 'speaking' && 'eyes-blinking'
+                )}>
                 <circle cx="75" cy="85" r="10" fill="white" />
                 <circle cx="125" cy="85" r="10" fill="white" />
                 <circle cx="75" cy="85" r="5" fill="black" />
