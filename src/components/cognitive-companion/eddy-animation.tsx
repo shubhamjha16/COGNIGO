@@ -44,8 +44,17 @@ const animations = `
 
 export function EddyAnimation({ status, emotion }: EddyAnimationProps) {
   // Determine the final emotion to show. Status takes precedence for some visuals.
-  // When thinking, the eyes should reflect that.
   const displayEmotion = status === 'thinking' ? 'thinking' : emotion;
+
+  // Define emotion-to-color mapping using CSS variables from the theme
+  const emotionColorVars: Record<EddyEmotion, string> = {
+    neutral: 'var(--primary)',
+    happy: 'var(--chart-4)',      // Yellowish
+    curious: 'var(--accent)',       // Teal/Blue
+    encouraging: 'var(--chart-2)', // Greenish
+    thinking: 'var(--muted)',       // Grey
+  };
+  const bodyFillColorVar = emotionColorVars[displayEmotion] || emotionColorVars.neutral;
 
   // This is to prevent hydration errors from server/client mismatch on animations
   const [hasMounted, setHasMounted] = useState(false);
@@ -72,65 +81,80 @@ export function EddyAnimation({ status, emotion }: EddyAnimationProps) {
             </g>
           </g>
 
-          {/* Base Body */}
-          <g transform="translate(0, 10)">
-            <circle cx="100" cy="100" r="85" fill="hsl(var(--primary) / 0.8)" />
+          {/* Base Body - moved down to make space for ears */}
+          <g transform="translate(0, 20)">
+             {/* Ears */}
+            <g className="ears">
+              <circle cx="60" cy="65" r="30" fill={`hsl(${bodyFillColorVar})`} stroke="hsl(var(--border))" strokeWidth="3" />
+              <circle cx="65" cy="70" r="18" fill={`hsl(${bodyFillColorVar} / 0.5)`} />
+              <circle cx="140" cy="65" r="30" fill={`hsl(${bodyFillColorVar})`} stroke="hsl(var(--border))" strokeWidth="3" />
+              <circle cx="135" cy="70" r="18" fill={`hsl(${bodyFillColorVar} / 0.5)`} />
+            </g>
+
+            {/* Head */}
+            <circle cx="100" cy="100" r="85" fill={`hsl(${bodyFillColorVar})`} />
             <circle cx="100" cy="100" r="85" stroke="hsl(var(--border))" strokeWidth="3" fill="none" />
-          </g>
 
-          {/* Eyes */}
-          <g className="eyes" transform="translate(0, 10)">
-            {/* Neutral Eyes */}
-            <g className={cn(displayEmotion !== 'neutral' && 'hidden')}>
-              <circle cx="75" cy="85" r="10" fill="white" />
-              <circle cx="125" cy="85" r="10" fill="white" />
-              <circle cx="75" cy="85" r="5" fill="black" />
-              <circle cx="125" cy="85" r="5" fill="black" />
+            {/* Snout */}
+            <g className="snout">
+              <ellipse cx="100" cy="118" rx="40" ry="30" fill="hsl(var(--background) / 0.6)"/>
+              <path d="M 100 112 L 94 105 h 12 Z" fill="hsl(var(--foreground) / 0.7)" />
             </g>
-            {/* Happy Eyes */}
-            <g className={cn(displayEmotion !== 'happy' && 'hidden')}>
-                <path d="M 65 90 C 70 80, 80 80, 85 90" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
-                <path d="M 115 90 C 120 80, 130 80, 135 90" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
-            </g>
-            {/* Curious Eyes */}
-            <g className={cn(displayEmotion !== 'curious' && 'hidden')}>
-              <circle cx="75" cy="85" r="14" fill="white" />
-              <circle cx="125" cy="85" r="14" fill="white" />
-              <circle cx="75" cy="85" r="6" fill="black" />
-              <circle cx="125" cy="85" r="6" fill="black" />
-            </g>
-             {/* Encouraging Eyes */}
-             <g className={cn(displayEmotion !== 'encouraging' && 'hidden')}>
-                <path d="M 65 85 C 70 95, 80 95, 85 85" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
-                <path d="M 115 85 C 120 95, 130 95, 135 85" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
-            </g>
-             {/* Thinking Eyes */}
-             <g className={cn(displayEmotion !== 'thinking' && 'hidden')}>
-                <path d="M 70 90 L 80 90" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
-                <path d="M 120 90 L 130 90" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
-            </g>
-          </g>
 
-          {/* Mouth */}
-          <g className="mouth" transform="translate(0, 10)">
-             {/* Speaking Mouth */}
-             <g className={cn(status !== 'speaking' && 'hidden')}>
-                <ellipse cx="100" cy="130" rx="20" ry="8" fill="white" className="mouth-speaking" />
-             </g>
-             
-             {/* Static Mouths */}
-             <g className={cn(status === 'speaking' && 'hidden')}>
-                {/* Neutral Mouth */}
-                <path d="M 85 130 L 115 130" stroke="black" strokeWidth="4" strokeLinecap="round" className={cn(displayEmotion !== 'neutral' && displayEmotion !== 'thinking' && 'hidden')} />
-                {/* Happy/Encouraging Mouth */}
-                <path d="M 85 125 Q 100 145 115 125" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" className={cn(displayEmotion !== 'happy' && displayEmotion !== 'encouraging' && 'hidden')} />
-                 {/* Curious Mouth */}
-                <circle cx="100" cy="130" r="8" stroke="black" strokeWidth="4" fill="none" className={cn(displayEmotion !== 'curious' && 'hidden')} />
-             </g>
+            {/* Eyes */}
+            <g className="eyes">
+                {/* Neutral Eyes */}
+                <g className={cn(displayEmotion !== 'neutral' && 'hidden')}>
+                <circle cx="75" cy="85" r="10" fill="white" />
+                <circle cx="125" cy="85" r="10" fill="white" />
+                <circle cx="75" cy="85" r="5" fill="black" />
+                <circle cx="125" cy="85" r="5" fill="black" />
+                </g>
+                {/* Happy Eyes */}
+                <g className={cn(displayEmotion !== 'happy' && 'hidden')}>
+                    <path d="M 65 90 C 70 80, 80 80, 85 90" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
+                    <path d="M 115 90 C 120 80, 130 80, 135 90" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
+                </g>
+                {/* Curious Eyes */}
+                <g className={cn(displayEmotion !== 'curious' && 'hidden')}>
+                <circle cx="75" cy="85" r="14" fill="white" />
+                <circle cx="125" cy="85" r="14" fill="white" />
+                <circle cx="75" cy="85" r="6" fill="black" />
+                <circle cx="125" cy="85" r="6" fill="black" />
+                </g>
+                {/* Encouraging Eyes */}
+                <g className={cn(displayEmotion !== 'encouraging' && 'hidden')}>
+                    <path d="M 65 85 C 70 95, 80 95, 85 85" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
+                    <path d="M 115 85 C 120 95, 130 95, 135 85" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
+                </g>
+                {/* Thinking Eyes */}
+                <g className={cn(displayEmotion !== 'thinking' && 'hidden')}>
+                    <path d="M 70 90 L 80 90" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
+                    <path d="M 120 90 L 130 90" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
+                </g>
+            </g>
+
+            {/* Mouth */}
+            <g className="mouth">
+                {/* Speaking Mouth */}
+                <g className={cn(status !== 'speaking' && 'hidden')}>
+                    <ellipse cx="100" cy="128" rx="15" ry="6" fill="white" className="mouth-speaking" />
+                </g>
+                
+                {/* Static Mouths */}
+                <g className={cn(status === 'speaking' && 'hidden')}>
+                    {/* Neutral Mouth */}
+                    <path d="M 90 128 L 110 128" stroke="black" strokeWidth="4" strokeLinecap="round" className={cn(displayEmotion !== 'neutral' && displayEmotion !== 'thinking' && 'hidden')} />
+                    {/* Happy/Encouraging Mouth */}
+                    <path d="M 85 122 Q 100 142 115 122" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" className={cn(displayEmotion !== 'happy' && displayEmotion !== 'encouraging' && 'hidden')} />
+                    {/* Curious Mouth */}
+                    <circle cx="100" cy="128" r="5" stroke="black" strokeWidth="3" fill="none" className={cn(displayEmotion !== 'curious' && 'hidden')} />
+                </g>
+            </g>
           </g>
           
           {/* Thinking gear */}
-          <g className={cn('thinking-gear', status !== 'thinking' && 'hidden')}>
+          <g className={cn('thinking-gear', status !== 'thinking' && 'hidden')}  transform="translate(0, 20)">
              <path d="M96.21,23.53l-3.44,2,3.44,2-2,3.44-3.44-2v4h-4v-4l-3.44,2-2-3.44,3.44-2-3.44-2,2-3.44,3.44,2v-4h4v4l3.44-2,2,3.44Z" fill="hsl(var(--accent))"/>
              <circle cx="100" cy="35" r="2" fill="white"/>
           </g>
