@@ -1,0 +1,141 @@
+"use client";
+
+import { cn } from '@/lib/utils';
+import { useEffect, useState } from 'react';
+
+// Define the types for the component props
+type EddyStatus = 'idle' | 'listening' | 'speaking' | 'thinking';
+type EddyEmotion = 'neutral' | 'happy' | 'curious' | 'encouraging' | 'thinking';
+
+interface EddyAnimationProps {
+  status: EddyStatus;
+  emotion: EddyEmotion;
+}
+
+// Using a style tag for keyframes is a good way to keep it self-contained
+const animations = `
+  @keyframes eddy-speaking-mouth {
+    0%, 100% { transform: scaleY(0.2); transform-origin: center; }
+    50% { transform: scaleY(1); transform-origin: center; }
+  }
+  @keyframes eddy-thinking-gear {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes eddy-listening-waves {
+    0% { opacity: 0; transform: scale(0.8); }
+    50% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.2); }
+  }
+  .eddy-speaking .mouth-speaking {
+    animation: eddy-speaking-mouth 0.4s ease-in-out infinite;
+  }
+  .eddy-thinking .thinking-gear {
+    transform-origin: 100px 35px;
+    animation: eddy-thinking-gear 4s linear infinite;
+  }
+  .eddy-listening .listening-wave-1 {
+    animation: eddy-listening-waves 2s ease-out infinite;
+  }
+  .eddy-listening .listening-wave-2 {
+    animation: eddy-listening-waves 2s ease-out 0.5s infinite;
+  }
+`;
+
+export function EddyAnimation({ status, emotion }: EddyAnimationProps) {
+  // Determine the final emotion to show. Status takes precedence for some visuals.
+  // When thinking, the eyes should reflect that.
+  const displayEmotion = status === 'thinking' ? 'thinking' : emotion;
+
+  // This is to prevent hydration errors from server/client mismatch on animations
+  const [hasMounted, setHasMounted] = useState(false);
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  if (!hasMounted) {
+    // Render a placeholder on the server to avoid hydration errors
+    return <div className="w-36 h-36" />;
+  }
+
+  return (
+    <>
+      <style>{animations}</style>
+      <div className={cn('relative w-36 h-36', `eddy-${status}`)} role="img" aria-label={`Animated character showing emotion: ${emotion} and status: ${status}`}>
+        <svg viewBox="0 0 200 200" width="100%" height="100%" aria-hidden="true">
+          {/* Status Indicators (background) */}
+          <g className="status-indicators">
+            {/* Listening Waves */}
+            <g className={cn('listening-waves', status !== 'listening' && 'hidden')}>
+              <circle cx="100" cy="100" r="95" stroke="hsl(var(--accent))" strokeWidth="2" fill="none" className="listening-wave-1" />
+              <circle cx="100" cy="100" r="95" stroke="hsl(var(--accent))" strokeWidth="2" fill="none" className="listening-wave-2" />
+            </g>
+          </g>
+
+          {/* Base Body */}
+          <g transform="translate(0, 10)">
+            <circle cx="100" cy="100" r="85" fill="hsl(var(--primary) / 0.8)" />
+            <circle cx="100" cy="100" r="85" stroke="hsl(var(--border))" strokeWidth="3" fill="none" />
+          </g>
+
+          {/* Eyes */}
+          <g className="eyes" transform="translate(0, 10)">
+            {/* Neutral Eyes */}
+            <g className={cn(displayEmotion !== 'neutral' && 'hidden')}>
+              <circle cx="75" cy="85" r="10" fill="white" />
+              <circle cx="125" cy="85" r="10" fill="white" />
+              <circle cx="75" cy="85" r="5" fill="black" />
+              <circle cx="125" cy="85" r="5" fill="black" />
+            </g>
+            {/* Happy Eyes */}
+            <g className={cn(displayEmotion !== 'happy' && 'hidden')}>
+                <path d="M 65 90 C 70 80, 80 80, 85 90" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
+                <path d="M 115 90 C 120 80, 130 80, 135 90" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
+            </g>
+            {/* Curious Eyes */}
+            <g className={cn(displayEmotion !== 'curious' && 'hidden')}>
+              <circle cx="75" cy="85" r="14" fill="white" />
+              <circle cx="125" cy="85" r="14" fill="white" />
+              <circle cx="75" cy="85" r="6" fill="black" />
+              <circle cx="125" cy="85" r="6" fill="black" />
+            </g>
+             {/* Encouraging Eyes */}
+             <g className={cn(displayEmotion !== 'encouraging' && 'hidden')}>
+                <path d="M 65 85 C 70 95, 80 95, 85 85" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
+                <path d="M 115 85 C 120 95, 130 95, 135 85" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
+            </g>
+             {/* Thinking Eyes */}
+             <g className={cn(displayEmotion !== 'thinking' && 'hidden')}>
+                <path d="M 70 90 L 80 90" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
+                <path d="M 120 90 L 130 90" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" />
+            </g>
+          </g>
+
+          {/* Mouth */}
+          <g className="mouth" transform="translate(0, 10)">
+             {/* Speaking Mouth */}
+             <g className={cn(status !== 'speaking' && 'hidden')}>
+                <ellipse cx="100" cy="130" rx="20" ry="8" fill="white" className="mouth-speaking" />
+             </g>
+             
+             {/* Static Mouths */}
+             <g className={cn(status === 'speaking' && 'hidden')}>
+                {/* Neutral Mouth */}
+                <path d="M 85 130 L 115 130" stroke="black" strokeWidth="4" strokeLinecap="round" className={cn(displayEmotion !== 'neutral' && displayEmotion !== 'thinking' && 'hidden')} />
+                {/* Happy/Encouraging Mouth */}
+                <path d="M 85 125 Q 100 145 115 125" stroke="black" strokeWidth="4" fill="none" strokeLinecap="round" className={cn(displayEmotion !== 'happy' && displayEmotion !== 'encouraging' && 'hidden')} />
+                 {/* Curious Mouth */}
+                <circle cx="100" cy="130" r="8" stroke="black" strokeWidth="4" fill="none" className={cn(displayEmotion !== 'curious' && 'hidden')} />
+             </g>
+          </g>
+          
+          {/* Thinking gear */}
+          <g className={cn('thinking-gear', status !== 'thinking' && 'hidden')}>
+             <path d="M96.21,23.53l-3.44,2,3.44,2-2,3.44-3.44-2v4h-4v-4l-3.44,2-2-3.44,3.44-2-3.44-2,2-3.44,3.44,2v-4h4v4l3.44-2,2,3.44Z" fill="hsl(var(--accent))"/>
+             <circle cx="100" cy="35" r="2" fill="white"/>
+          </g>
+        </svg>
+      </div>
+    </>
+  );
+}

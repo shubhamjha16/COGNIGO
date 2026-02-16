@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from "@/hooks/use-toast";
 import { Volume2, VolumeX } from 'lucide-react';
+import { EddyAnimation } from '@/components/cognitive-companion/eddy-animation';
 
 // SpeechRecognition interface for TypeScript
 interface SpeechRecognition extends EventTarget {
@@ -64,6 +65,55 @@ export default function CognitiveCompanionClient() {
   const { toast } = useToast();
   const audioPlayerRef = useRef<HTMLAudioElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
+
+  // Eddy's state
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const [eddyStatus, setEddyStatus] = useState<'idle' | 'listening' | 'speaking' | 'thinking'>('idle');
+  const [eddyEmotion, setEddyEmotion] = useState<'neutral' | 'happy' | 'curious' | 'encouraging' | 'thinking'>('neutral');
+
+   // Determine Eddy's action status based on app state
+   useEffect(() => {
+    if (isAudioPlaying) {
+      setEddyStatus('speaking');
+    } else if (isLoading) {
+      setEddyStatus('thinking');
+    } else if (isRecording) {
+      setEddyStatus('listening');
+    } else {
+      setEddyStatus('idle');
+    }
+  }, [isAudioPlaying, isLoading, isRecording]);
+
+  // Determine Eddy's emotion based on cognitive assessment
+  useEffect(() => {
+    // When Eddy is busy, he has a neutral or thinking expression
+    if (eddyStatus !== 'idle') {
+      if (eddyStatus === 'thinking') {
+        setEddyEmotion('thinking');
+      } else {
+        setEddyEmotion('neutral');
+      }
+      return;
+    }
+
+    // When idle, Eddy's expression is based on the assessment
+    if (!assessment || assessment.overallAssessment === "Assessment has not started yet.") {
+      setEddyEmotion('neutral');
+      return;
+    }
+
+    const { confidence, curiosity } = assessment;
+    if (confidence.score < 4) {
+      setEddyEmotion('encouraging');
+    } else if (curiosity.score > 7) {
+      setEddyEmotion('curious');
+    } else if (confidence.score > 7) {
+      setEddyEmotion('happy');
+    } else {
+      setEddyEmotion('neutral');
+    }
+  }, [assessment, eddyStatus]);
+
 
   useEffect(() => {
     if (SpeechRecognitionAPI) {
@@ -291,6 +341,11 @@ export default function CognitiveCompanionClient() {
               <span className="sr-only">Toggle Speaker</span>
             </Button>
         </header>
+
+        <div className="bg-card p-4 flex justify-center items-center border-b shadow-inner">
+          <EddyAnimation status={eddyStatus} emotion={eddyEmotion} />
+        </div>
+
         <ChatInterface
           messages={messages}
           input={input}
@@ -300,7 +355,14 @@ export default function CognitiveCompanionClient() {
           isRecording={isRecording}
           onMicrophoneClick={handleMicrophoneClick}
         />
-        <audio ref={audioPlayerRef} className="hidden" />
+        <audio
+          ref={audioPlayerRef}
+          className="hidden"
+          onPlay={() => setIsAudioPlaying(true)}
+          onPlaying={() => setIsAudioPlaying(true)}
+          onPause={() => setIsAudioPlaying(false)}
+          onEnded={() => setIsAudioPlaying(false)}
+        />
       </SidebarInset>
     </SidebarProvider>
   );
