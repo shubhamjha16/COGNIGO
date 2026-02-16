@@ -31,6 +31,10 @@ const animations = `
     50% { opacity: 1; }
     100% { opacity: 0; transform: scale(1.2); }
   }
+  @keyframes eddy-listening-ear {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+  }
   .eddy-speaking .mouth-speaking {
     animation: eddy-speaking-mouth 0.4s ease-in-out infinite;
   }
@@ -47,6 +51,10 @@ const animations = `
   }
   .eddy-listening .listening-wave-2 {
     animation: eddy-listening-waves 2s ease-out 0.5s infinite;
+  }
+  .eddy-listening .ear-listening {
+    transform-origin: 60px 65px;
+    animation: eddy-listening-ear 1.5s ease-in-out infinite;
   }
 `;
 
@@ -93,8 +101,10 @@ export function EddyAnimation({ status, emotion }: EddyAnimationProps) {
           <g transform="translate(0, 20)">
              {/* Ears */}
             <g className="ears">
-              <circle cx="60" cy="65" r="30" fill={`hsl(${bodyFillColorVar})`} stroke="hsl(var(--border))" strokeWidth="3" />
-              <circle cx="65" cy="70" r="18" fill={`hsl(${bodyFillColorVar} / 0.5)`} />
+              <g className="ear-listening">
+                <circle cx="60" cy="65" r="30" fill={`hsl(${bodyFillColorVar})`} stroke="hsl(var(--border))" strokeWidth="3" />
+                <circle cx="65" cy="70" r="18" fill={`hsl(${bodyFillColorVar} / 0.5)`} />
+              </g>
               <circle cx="140" cy="65" r="30" fill={`hsl(${bodyFillColorVar})`} stroke="hsl(var(--border))" strokeWidth="3" />
               <circle cx="135" cy="70" r="18" fill={`hsl(${bodyFillColorVar} / 0.5)`} />
             </g>
@@ -110,11 +120,10 @@ export function EddyAnimation({ status, emotion }: EddyAnimationProps) {
             </g>
 
             {/* Eyes */}
-            <g className="eyes">
+            <g className={cn("eyes", status === 'speaking' && 'eyes-blinking')}>
                 {/* Neutral Eyes */}
                 <g className={cn(
-                    displayEmotion !== 'neutral' && 'hidden',
-                    status === 'speaking' && 'eyes-blinking'
+                    displayEmotion !== 'neutral' && 'hidden'
                 )}>
                 <circle cx="75" cy="85" r="10" fill="white" />
                 <circle cx="125" cy="85" r="10" fill="white" />
