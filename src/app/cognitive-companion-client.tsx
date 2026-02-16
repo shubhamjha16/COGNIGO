@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import type { Message } from '@/app/actions';
 import { getAiChatResponse, getAudioForText } from '@/app/actions';
-import type { CognitiveTraitAssessmentOutput } from '@/ai/flows/analyze-cognitive-traits';
+import type { CognitiveTraitAssessmentOutput, Mcq } from '@/ai/flows/analyze-cognitive-traits';
 import {
   SidebarProvider,
   Sidebar,
@@ -19,7 +19,7 @@ import { ChatInterface } from '@/components/cognitive-companion/chat-interface';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from "@/hooks/use-toast";
-import { Volume2, VolumeX } from 'lucide-react';
+import { Download, Volume2, VolumeX } from 'lucide-react';
 import { EddyAnimation } from '@/components/cognitive-companion/eddy-animation';
 
 // SpeechRecognition interface for TypeScript
@@ -65,6 +65,7 @@ export default function CognitiveCompanionClient() {
   const { toast } = useToast();
   const audioPlayerRef = useRef<HTMLAudioElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const [currentMcq, setCurrentMcq] = useState<Mcq | null>(null);
 
   // Eddy's state
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
@@ -157,6 +158,7 @@ export default function CognitiveCompanionClient() {
     setAssessment(initialAssessment);
     setInput('');
     setIsLoading(false);
+    setCurrentMcq(null);
     if (audioPlayerRef.current) {
         audioPlayerRef.current.pause();
         audioPlayerRef.current.currentTime = 0;
@@ -198,8 +200,8 @@ export default function CognitiveCompanionClient() {
     const newModelMessage: Message = { role: 'model', content: initialMessage };
     setMessages([newModelMessage]);
     
-    // The initial assessment won't be available until the first user interaction.
     setAssessment(initialAssessment);
+    setCurrentMcq(null);
 
     try {
       if (isSpeakerOn) {
@@ -217,16 +219,20 @@ export default function CognitiveCompanionClient() {
     }
   }
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!input.trim() || isLoading) return;
+  const handleSendMessage = async (messageContent: string) => {
+    if (!messageContent.trim() || isLoading) return;
 
     if (isRecording) {
       recognitionRef.current?.stop();
     }
     
-    const newUserMessage: Message = { role: 'user', content: input };
+    if (currentMcq) {
+        setCurrentMcq(null);
+    }
+    
+    const newUserMessage: Message = { role: 'user', content: messageContent };
     const newConversationHistory = [...messages, newUserMessage];
+    
     setMessages(newConversationHistory);
     setInput('');
     setIsLoading(true);
@@ -241,6 +247,12 @@ export default function CognitiveCompanionClient() {
       const newModelMessage: Message = { role: 'model', content: result.nextResponse };
       setMessages(prev => [...prev, newModelMessage]);
 
+      if (result.mcq) {
+          setCurrentMcq(result.mcq);
+      } else {
+          setCurrentMcq(null);
+      }
+
       if (isSpeakerOn) {
         await playAudio(result.nextResponse);
       }
@@ -252,11 +264,15 @@ export default function CognitiveCompanionClient() {
         title: "An error occurred",
         description: "Failed to get a response from the AI. Please try again.",
       });
-      // remove the user message that failed
       setMessages(prev => prev.slice(0, prev.length -1));
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    handleSendMessage(input);
   };
 
   const handleMicrophoneClick = () => {
@@ -287,6 +303,26 @@ export default function CognitiveCompanionClient() {
         playAudio(messages[messages.length - 1].content);
     }
   }
+
+  const handleDownloadReport = () => {
+    if (!assessment || assessment.overallAssessment === "Assessment has not started yet.") {
+      toast({
+        title: "No report available",
+        description: "Please interact with the tutor first to generate an assessment.",
+      });
+      return;
+    }
+    const data = JSON.stringify(assessment, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Cognigo-Report-${topic.replace(/\s+/g, '_')}-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
 
   if (!isStarted) {
     return (
@@ -324,7 +360,12 @@ export default function CognitiveCompanionClient() {
         <SidebarContent>
           <TraitVisualization assessment={assessment} />
         </SidebarContent>
-        <SidebarFooter>
+        <SidebarFooter className="flex-row items-center">
+            <Button variant="ghost" onClick={handleDownloadReport} size="icon">
+                <Download />
+                <span className="sr-only">Download Report</span>
+            </Button>
+          <div className="flex-1" />
           <Button variant="ghost" onClick={handleRestart}>End Lesson</Button>
         </SidebarFooter>
       </Sidebar>
@@ -354,6 +395,8 @@ export default function CognitiveCompanionClient() {
           isLoading={isLoading}
           isRecording={isRecording}
           onMicrophoneClick={handleMicrophoneClick}
+          mcq={currentMcq}
+          onMcqAnswer={handleSendMessage}
         />
         <audio
           ref={audioPlayerRef}

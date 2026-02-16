@@ -10,7 +10,6 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-// This schema is a combination of data from previously separate flows.
 const CognitiveTraitAssessmentOutputSchema = z.object({
     confidence: z.object({
       score: z
@@ -64,6 +63,14 @@ const CognitiveTraitAssessmentOutputSchema = z.object({
   });
 export type CognitiveTraitAssessmentOutput = z.infer<typeof CognitiveTraitAssessmentOutputSchema>;
 
+const McqSchema = z.object({
+    question: z.string().describe('The multiple-choice question. This should be presented to the user before the options.'),
+    options: z.array(z.string()).length(4).describe('An array of 4 possible answers for the multiple-choice question.'),
+    correctAnswer: z.string().describe('The correct answer from the options array. This is for internal validation and not shown to the user.'),
+});
+export type Mcq = z.infer<typeof McqSchema>;
+
+
 // Define the input schema
 const GenerateResponseAndAssessmentInputSchema = z.object({
   topic: z.string().describe('The topic the user wants to learn about.'),
@@ -80,7 +87,8 @@ export type GenerateResponseAndAssessmentInput = z.infer<typeof GenerateResponse
 // Define the output schema by combining assessment and the next question
 const GenerateResponseAndAssessmentOutputSchema = z.object({
   assessment: CognitiveTraitAssessmentOutputSchema.optional(),
-  nextResponse: z.string().describe('The dynamically generated next response from the teacher AI.'),
+  nextResponse: z.string().describe('The dynamically generated next response from the teacher AI. If an MCQ is provided, this should be the text that introduces the question.'),
+  mcq: McqSchema.optional().describe('An optional multiple-choice question to present to the user.'),
   rationale: z.string().describe('An explanation of why this specific response was generated, based on the assessment.').optional(),
 });
 export type GenerateResponseAndAssessmentOutput = z.infer<typeof GenerateResponseAndAssessmentOutputSchema>;
@@ -109,12 +117,12 @@ Based on the context, please perform the following two tasks:
 
 1.  **Assess Cognitive Traits**: Analyze the user's responses to determine their traits: confidence, reasoning, emotional regulation, curiosity, consistency, and decision-making. For each trait, provide a numerical score from 0 (very low) to 10 (very high) and a brief descriptive analysis. Also, provide an overall summary of the user's psychological profile. This assessment is for your internal use to adapt your teaching and should be part of the output. If the conversation is just starting, provide a baseline assessment.
 
-2.  **Generate Next Teacher Response**: Based on your assessment and the conversation, generate the *next* response as a teacher. This is named 'nextResponse' in the output schema. This can be an explanation, a clarifying question, a small quiz, or an example related to '{{topic}}'. Also, provide a brief rationale explaining why you chose this response to help the user learn better.
+2.  **Generate Next Teacher Response**: Based on your assessment, generate the *next* response as a teacher. This is named 'nextResponse' in the output schema. To make the lesson more interactive, you can optionally generate a multiple-choice question by filling out the 'mcq' field. This is especially effective for checking understanding or for younger learners. Also, provide a brief rationale explaining why you chose this response to help the user learn better.
 
 {{else}}
 Based on the context, please perform the following task:
 
-1. **Generate Next Teacher Response**: Continue the lesson by generating the *next* response as an adaptive teacher. Your response can be an explanation, a clarifying question, a small quiz, or an example related to '{{topic}}'. You should still adapt your teaching style based on the student's learning patterns evident in the conversation. Provide the response in the specified JSON format, but omit the 'assessment' and 'rationale' fields.
+1. **Generate Next Teacher Response**: Continue the lesson by generating the *next* response as an adaptive teacher. Your response can be an explanation, a clarifying question, or an example. You can optionally generate a multiple-choice question by filling out the 'mcq' field to check for understanding. You should still adapt your teaching style based on the student's learning patterns evident in the conversation. Provide the response in the specified JSON format, but omit the 'assessment' and 'rationale' fields.
 {{/if}}
 
 Please provide your complete response in the specified JSON format.`,
